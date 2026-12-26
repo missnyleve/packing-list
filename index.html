@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Packing List</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --warn: #d97706;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    button, input, select { font-family: inherit; }
+    .app-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--text); text-decoration: none; cursor: pointer; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .sync-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 10px; font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+    .sync-dot.synced { background: var(--success); }
+    .sync-dot.syncing { background: var(--warn); }
+    .sync-dot.error { background: var(--danger); }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 10px; padding: 8px 14px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-icon { padding: 6px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-icon:hover { background: #f3f4f6; color: var(--text); }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .page-title { font-size: 1.5rem; font-weight: 800; margin: 4px 0 4px; }
+    .page-sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
+    .segmented {
+      display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .segmented button {
+      border: 0; background: transparent; padding: 6px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .segmented button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .trip-name { font-size: 1.1rem; font-weight: 700; margin: 0 0 4px; }
+    .trip-dates { font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: var(--primary-soft); color: var(--primary);
+    }
+    .badge-gray { background: #f3f4f6; color: var(--muted); }
+    .progress-text { font-size: 0.83rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .progress-bar { height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s ease; }
+    .trip-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px;
+    }
+    .footer-icons { display: flex; align-items: center; gap: 4px; }
+    .open-link { color: var(--primary); font-weight: 700; font-size: 0.9rem; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+    .trip-header-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .trip-header-row { display: flex; align-items: center; gap: 8px; }
+    .trip-header-title { flex: 1; min-width: 0; }
+    .trip-header-title h2 { margin: 0; font-size: 1.08rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trip-header-title div { font-size: 0.8rem; color: var(--muted); }
+    .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .cat-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--muted); margin: 16px 4px 6px;
+    }
+    .item-list { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .item-row {
+      display: flex; align-items: center; gap: 8px; padding: 11px 12px;
+      border-bottom: 1px solid var(--border); background: #fff;
+    }
+    .item-row:last-child { border-bottom: 0; }
+    .item-row.dragging { opacity: 0.5; background: var(--primary-soft); }
+    .drag-handle { cursor: grab; color: #9ca3af; padding: 4px 2px; touch-action: none; display: flex; align-items: center; }
+    .check-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 2px solid #d1d5db;
+      background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .check-btn.checked { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .check-btn:disabled { cursor: default; opacity: 0.6; }
+    .item-label { flex: 1; min-width: 0; font-size: 0.95rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    .item-label.checked { color: var(--muted); text-decoration: line-through; }
+    .qty-badge {
+      font-size: 0.74rem; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+    }
+    .banner {
+      background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 0.85rem; font-weight: 600;
+    }
+    .quick-add {
+      display: flex; gap: 6px; margin-top: 16px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); flex-wrap: wrap;
+    }
+    .quick-add input[type="text"] { flex: 1; min-width: 140px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .quick-add select, .quick-add input[type="number"] { padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; padding: 8px 12px;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 16px; border-radius: 10px;
+    }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .fab {
+      width: 46px; height: 46px; border-radius: 50%; border: 0;
+      background: var(--primary); color: #fff; font-size: 1.5rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.35); margin-top: -18px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 460px;
+      max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1.15rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input:not([type="checkbox"]), .field select { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.92rem; }
+    .date-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .date-preview { font-size: 0.83rem; color: var(--primary); font-weight: 600; margin-top: 6px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600; z-index: 60; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 0.92rem; }
+    .search-box { margin-top: 10px; }
+    .search-box input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.9rem; }
+    .module-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .module-pill {
+      white-space: nowrap; border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .module-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    window.onerror = function (msg) {
+      var el = document.getElementById('app');
+      if (el) {
+        el.innerHTML = '<div style="padding:24px;font-family:sans-serif"><h2>Packing List</h2><p>Something went wrong: ' + String(msg) + '</p><button onclick="localStorage.clear();location.reload()">Reset Local Data</button></div>';
+      }
+    };
+
+    const STORAGE_KEY = 'packready_v13';
+    const MIGRATE_KEYS = ['packready_v12', 'packready_v11', 'packready_v10', 'packready_v9', 'packready_v8'];
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAwoEVOJHe0RDew06S8dX-dfqrgVXJOp6s",
+      authDomain: "packing-list-32603.firebaseapp.com",
+      projectId: "packing-list-32603",
+      storageBucket: "packing-list-32603.firebasestorage.app",
+      messagingSenderId: "250385576604",
+      appId: "1:250385576604:web:8f4831622b66932015f359"
+    };
+
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    const ICONS = {
+      bag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      layers: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      copy: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      edit: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+      trash: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>',
+      back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+      check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      grip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
+      search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      reset: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+      archive: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+      unarchive: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><polyline points="12 17 12 11"/><polyline points="9 14 12 11 15 14"/></svg>'
+    };
+
+    function formatTripDateRange(startDate, endDate) {
+      if (!startDate) return '';
+      const p1 = startDate.split('-').map(Number);
+      if (p1.length !== 3) return startDate;
+      const [y1, m1, d1] = p1;
+      if (!endDate || endDate === startDate) return `${MONTHS[m1-1]} ${d1}, ${y1}`;
+      const p2 = endDate.split('-').map(Number);
+      if (p2.length !== 3) return `${MONTHS[m1-1]} ${d1}, ${y1}`;
+      const [y2, m2, d2] = p2;
+      if (y1 === y2 && m1 === m2) return `${MONTHS[m1-1]} ${d1} - ${d2}, ${y1}`;
+      if (y1 === y2) return `${MONTHS[m1-1]} ${d1} - ${MONTHS[m2-1]} ${d2}, ${y1}`;
+      return `${MONTHS[m1-1]} ${d1}, ${y1} - ${MONTHS[m2-1]} ${d2}, ${y2}`;
+    }
+
+    function getTripDateDisplay(trip) {
+      if (trip.startDate) return formatTripDateRange(trip.startDate, trip.endDate);
+      return trip.dates || '';
+    }
+
+    function defaultState() {
+      return {
+        updatedAt: Date.now(),
+        categories: [],
+        modules: [],
+        trips: []
+      };
+    }
+
+    function normalizeState(s) {
+      if (!s || typeof s !== 'object') return defaultState();
+      if (!Array.isArray(s.categories) || !s.categories.length) {
+        s.categories = [];
+      }
+      if (!Array.isArray(s.modules)) s.modules = [];
+      if (!Array.isArray(s.trips)) s.trips = [];
+      s.trips.forEach(t => {
+        if (typeof t.archived !== 'boolean') t.archived = false;
+        if (!Array.isArray(t.items)) t.items = [];
+      });
+      if (!s.updatedAt) s.updatedAt = Date.now();
+      return s;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+        for (const k of MIGRATE_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) {
+            const migrated = normalizeState(JSON.parse(old));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {}
+      const def = defaultState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(def)); } catch (e) {}
+      return def;
+    }
+
+    let state = loadState();
+    let ui = {
+      view: 'home', // home | trip | templates
+      homeTab: 'active', // active | archived
+      activeTripId: null,
+      statusFilter: 'all', // all | unpacked | packed
+      searchOpen: false,
+      searchQuery: '',
+      activeModuleId: state.modules[0] ? state.modules[0].id : null,
+      modal: null,
+      syncStatus: 'offline', // offline | syncing | synced | error
+      lastSynced: null
+    };
+
+    let db = null;
+    let docRef = null;
+    let isRemoteApply = false;
+    let pushTimer = null;
+
+    function showToast(msg) {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2200);
+    }
+
+    function saveState(skipRemote) {
+      if (!skipRemote) state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!skipRemote && docRef && !isRemoteApply) {
+        clearTimeout(pushTimer);
+        ui.syncStatus = 'syncing';
+        updateSyncIndicator();
+        pushTimer = setTimeout(() => pushToCloud(), 250);
+      }
+    }
+
+    function pushToCloud() {
+      if (!docRef) return;
+      docRef.set(state).then(() => {
+        ui.syncStatus = 'synced';
+        ui.lastSynced = new Date().toLocaleTimeString();
+        updateSyncIndicator();
+      }).catch(() => {
+        ui.syncStatus = 'error';
+        updateSyncIndicator();
+      });
+    }
+
+    function updateSyncIndicator() {
+      const dot = document.querySelector('.sync-dot');
+      const txt = document.querySelector('.sync-label');
+      if (!dot || !txt) return;
+      dot.className = 'sync-dot ' + ui.syncStatus;
+      txt.textContent = ui.syncStatus === 'synced' ? 'Synced' : ui.syncStatus === 'syncing' ? 'Syncing' : ui.syncStatus === 'error' ? 'Offline' : 'Local';
+    }
+
+    let auth = null;
+    let currentUser = null;
+
+    function initFirebaseAsync() {
+      try {
+        ui.syncStatus = 'syncing';
+        updateSyncIndicator();
+
+        const loadScript = (src) => new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+
+        loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+          .then(() => Promise.all([
+            loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'),
+            loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js')
+          ]))
+          .then(() => {
+            if (!window.firebase.apps.length) {
+              window.firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            auth = window.firebase.auth();
+            db = window.firebase.firestore();
+            docRef = db.collection('packing_lists').doc('main');
+
+            auth.onAuthStateChanged((user) => {
+              currentUser = user;
+              if (user) {
+                ui.syncStatus = 'syncing';
+                updateSyncIndicator();
+                docRef.onSnapshot((snap) => {
+                  if (snap.exists) {
+                    const remote = normalizeState(snap.data());
+                    if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+                      isRemoteApply = true;
+                      state = remote;
+                      saveState(true);
+                      isRemoteApply = false;
+                      render();
+                    }
+                  } else {
+                    pushToCloud();
+                  }
+                  ui.syncStatus = 'synced';
+                  ui.lastSynced = new Date().toLocaleTimeString();
+                  updateSyncIndicator();
+                }, () => {
+                  ui.syncStatus = 'error';
+                  updateSyncIndicator();
+                });
+              } else {
+                ui.syncStatus = 'offline';
+                updateSyncIndicator();
+              }
+              if (ui.modal && ui.modal.type === 'sync') renderModal();
+            });
+          })
+          .catch(() => {
+            ui.syncStatus = 'error';
+            updateSyncIndicator();
+          });
+      } catch (e) {
+        ui.syncStatus = 'error';
+        updateSyncIndicator();
+      }
+    }
+
+    function renderHeader() {
+      const dotCls = 'sync-dot ' + ui.syncStatus;
+      const syncTxt = ui.syncStatus === 'synced' ? 'Synced' : ui.syncStatus === 'syncing' ? 'Syncing' : ui.syncStatus === 'error' ? 'Offline' : 'Local';
+      return `
+        <header class="app-header">
+          <div class="brand" data-action="go-home">
+            <span class="brand-icon">${ICONS.bag}</span>
+            <span>Packing List</span>
+          </div>
+          <div class="header-actions">
+            <button class="sync-btn" data-action="open-sync-modal" title="Cloud Sync Status">
+              <span class="${dotCls}"></span>
+              <span class="sync-label">${syncTxt}</span>
+            </button>
+            <button class="btn btn-primary btn-sm" data-action="open-new-trip">+ New Trip</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderHome() {
+      const activeTrips = state.trips.filter(t => !t.archived);
+      const archivedTrips = state.trips.filter(t => t.archived);
+      const list = ui.homeTab === 'archived' ? archivedTrips : activeTrips;
+
+      const cards = list.length ? list.map(t => {
+        const total = t.items.length;
+        const packed = t.items.filter(i => i.packed).length;
+        const pct = total ? Math.round((packed / total) * 100) : 0;
+        return `
+          <div class="card">
+            <div class="trip-card-top" data-action="open-trip" data-id="${esc(t.id)}">
+              <div style="min-width:0;flex:1">
+                <div class="trip-name">${esc(t.name)} ${t.archived ? '<span class="badge badge-gray" style="margin-left:6px">Archived</span>' : ''}</div>
+                <div class="trip-dates">${esc(getTripDateDisplay(t) || 'No dates set')}</div>
+              </div>
+              <span class="badge">${pct}%</span>
+            </div>
+            <div class="progress-text">${packed} / ${total} packed</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="trip-card-footer">
+              <div class="footer-icons">
+                ${t.archived
+                  ? `<button class="btn-icon" data-action="unarchive-trip" data-id="${esc(t.id)}" title="Unarchive">${ICONS.unarchive}</button>`
+                  : `<button class="btn-icon" data-action="duplicate-trip" data-id="${esc(t.id)}" title="Copy">${ICONS.copy}</button>
+                     <button class="btn-icon" data-action="open-edit-trip" data-id="${esc(t.id)}" title="Edit Trip">${ICONS.edit}</button>`
+                }
+                ${t.archived ? `<button class="btn-icon" data-action="duplicate-trip" data-id="${esc(t.id)}" title="Copy to New Trip">${ICONS.copy}</button>` : ''}
+                <button class="btn-icon" data-action="delete-trip" data-id="${esc(t.id)}" title="Delete">${ICONS.trash}</button>
+              </div>
+              <button class="open-link" data-action="open-trip" data-id="${esc(t.id)}">Open ›</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty">${ui.homeTab === 'archived' ? 'No archived trips yet.' : 'No active trips yet. Tap + New Trip to get started!'}</div>`;
+
+      return `
+        <div class="container">
+          <h1 class="page-title">My Trips</h1>
+          <p class="page-sub">Tap a trip to check off items as you pack, or build a fresh list from your templates.</p>
+          <div class="segmented">
+            <button class="${ui.homeTab === 'active' ? 'active' : ''}" data-action="set-home-tab" data-tab="active">Active (${activeTrips.length})</button>
+            <button class="${ui.homeTab === 'archived' ? 'active' : ''}" data-action="set-home-tab" data-tab="archived">Archived (${archivedTrips.length})</button>
+          </div>
+          ${cards}
+        </div>
+      `;
+    }
+
+    function renderTrip() {
+      const trip = state.trips.find(t => t.id === ui.activeTripId);
+      if (!trip) { ui.view = 'home'; return renderHome(); }
+      const total = trip.items.length;
+      const packed = trip.items.filter(i => i.packed).length;
+      const unpacked = total - packed;
+      const pct = total ? Math.round((packed / total) * 100) : 0;
+      const q = ui.searchQuery.trim().toLowerCase();
+
+      const filtered = trip.items.filter(item => {
+        if (ui.statusFilter === 'packed' && !item.packed) return false;
+        if (ui.statusFilter === 'unpacked' && item.packed) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const cats = [...new Set([...state.categories, ...trip.items.map(i => i.category)])];
+      const groups = cats.map(cat => {
+        const items = filtered.filter(i => i.category === cat);
+        if (!items.length) return '';
+        const allInCat = trip.items.filter(i => i.category === cat);
+        const packedInCat = allInCat.filter(i => i.packed).length;
+        return `
+          <div class="cat-header"><span>${esc(cat)}</span><span>${packedInCat}/${allInCat.length}</span></div>
+          <div class="item-list" data-cat="${esc(cat)}" data-scope="trip">
+            ${items.map(it => `
+              <div class="item-row" draggable="${!trip.archived}" data-id="${esc(it.id)}" data-cat="${esc(cat)}" data-scope="trip">
+                ${trip.archived ? '' : `<span class="drag-handle" title="Drag to reorder">${ICONS.grip}</span>`}
+                <button class="check-btn ${it.packed ? 'checked' : ''}" data-action="toggle-item" data-id="${esc(it.id)}" ${trip.archived ? 'disabled' : ''}>${it.packed ? ICONS.check : ''}</button>
+                <div class="item-label ${it.packed ? 'checked' : ''}">
+                  <span>${esc(it.name)}</span>
+                  ${it.qty > 1 ? `<span class="qty-badge">×${it.qty}</span>` : ''}
+                </div>
+                ${trip.archived ? '' : `<button class="btn-icon" data-action="open-edit-item" data-id="${esc(it.id)}" title="Edit item">${ICONS.edit}</button>`}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="container">
+          ${trip.archived ? `
+            <div class="banner">
+              <span>Archived · Read-Only</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm" data-action="unarchive-trip" data-id="${esc(trip.id)}">Unarchive</button>
+                <button class="btn btn-primary btn-sm" data-action="duplicate-trip" data-id="${esc(trip.id)}">Copy to New Trip</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="trip-header-card">
+            <div class="trip-header-row">
+              <button class="btn-icon" data-action="go-home">${ICONS.back}</button>
+              <div class="trip-header-title">
+                <h2>${esc(trip.name)}</h2>
+                <div>${esc(getTripDateDisplay(trip) || 'No dates set')}</div>
+              </div>
+              <button class="btn-icon" data-action="toggle-search" title="Search">${ICONS.search}</button>
+              ${trip.archived ? '' : `<button class="btn btn-sm" data-action="reset-trip">${ICONS.reset} Reset</button>`}
+            </div>
+            <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${ui.searchOpen ? `<div class="search-box"><input id="trip-search" type="text" placeholder="Search items..." value="${esc(ui.searchQuery)}" /></div>` : ''}
+            <div class="filter-row">
+              <div class="segmented" style="margin:0">
+                <button class="${ui.statusFilter === 'all' ? 'active' : ''}" data-action="set-status-filter" data-filter="all">All (${total})</button>
+                <button class="${ui.statusFilter === 'unpacked' ? 'active' : ''}" data-action="set-status-filter" data-filter="unpacked">Unpacked (${unpacked})</button>
+                <button class="${ui.statusFilter === 'packed' ? 'active' : ''}" data-action="set-status-filter" data-filter="packed">Packed (${packed})</button>
+              </div>
+            </div>
+          </div>
+          ${groups || '<div class="empty">No items match this filter.</div>'}
+          ${trip.archived ? '' : `
+            <form class="quick-add" id="quick-add-form">
+              <input type="text" id="qa-name" placeholder="Add item..." required />
+              <select id="qa-cat">${state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+              <input type="number" id="qa-qty" min="1" value="1" style="width:62px" />
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTemplates() {
+      if (!ui.activeModuleId && state.modules[0]) ui.activeModuleId = state.modules[0].id;
+      const mod = state.modules.find(m => m.id === ui.activeModuleId);
+      const cats = mod ? [...new Set([...state.categories, ...mod.items.map(i => i.category)])] : state.categories;
+
+      return `
+        <div class="container">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h1 class="page-title">Master Templates</h1>
+            <button class="btn btn-sm" data-action="open-categories">Manage Categories</button>
+          </div>
+          <p class="page-sub">Reusable packing modules grouped by category.</p>
+          <div class="module-pills">
+            ${state.modules.map(m => `<button class="module-pill ${m.id === ui.activeModuleId ? 'active' : ''}" data-action="select-module" data-id="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
+            <button class="module-pill" data-action="open-new-module">+ New Module</button>
+          </div>
+          ${mod ? `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div>
+                  <div style="font-size:1.1rem;font-weight:700">${esc(mod.name)}</div>
+                  <div style="font-size:0.85rem;color:var(--muted)">${esc(mod.description || '')}</div>
+                </div>
+                <div style="display:flex;gap:4px">
+                  <button class="btn-icon" data-action="open-edit-module" data-id="${esc(mod.id)}" title="Rename Module">${ICONS.edit}</button>
+                  <button class="btn-icon" data-action="delete-module" data-id="${esc(mod.id)}" title="Delete Module">${ICONS.trash}</button>
+                </div>
+              </div>
+            </div>
+            ${cats.map(cat => {
+              const items = mod.items.filter(i => i.category === cat);
+              if (!items.length) return '';
+              return `
+                <div class="cat-header"><span>${esc(cat)}</span><span>${items.length}</span></div>
+                <div class="item-list" data-cat="${esc(cat)}" data-scope="template">
+                  ${items.map(it => `
+                    <div class="item-row" draggable="true" data-id="${esc(it.id)}" data-cat="${esc(cat)}" data-scope="template">
+                      <span class="drag-handle">${ICONS.grip}</span>
+                      <div class="item-label">
+                        <span>${esc(it.name)}</span>
+                        ${it.qty > 1 ? `<span class="qty-badge">×${it.qty}</span>` : ''}
+                      </div>
+                      <button class="btn-icon" data-action="open-edit-tpl-item" data-id="${esc(it.id)}">${ICONS.edit}</button>
+                      <button class="btn-icon" data-action="delete-tpl-item" data-id="${esc(it.id)}">${ICONS.trash}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }).join('') || '<div class="empty">No items in this module yet.</div>'}
+            <form class="quick-add" id="tpl-add-form">
+              <input type="text" id="ta-name" placeholder="Add template item..." required />
+              <select id="ta-cat">${state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+              <input type="number" id="ta-qty" min="1" value="1" style="width:62px" />
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+          ` : '<div class="empty">Create a module to get started.</div>'}
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      return `
+        <nav class="bottom-nav">
+          <button class="nav-btn ${ui.view === 'home' || ui.view === 'trip' ? 'active' : ''}" data-action="go-home">${ICONS.bag}<span>My Trips</span></button>
+          <button class="fab" data-action="open-new-trip" title="New Trip">+</button>
+          <button class="nav-btn ${ui.view === 'templates' ? 'active' : ''}" data-action="go-templates">${ICONS.layers}<span>Templates</span></button>
+        </nav>
+      `;
+    }
+
+    function renderModal() {
+      const root = document.getElementById('modal-root');
+      if (!ui.modal) { root.innerHTML = ''; return; }
+      const m = ui.modal;
+      let html = '';
+
+      if (m.type === 'sync') {
+        html = `
+          <h3>Cloud Sync</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin:0 0 8px">Project: <strong>${esc(FIREBASE_CONFIG.projectId)}</strong></p>
+          <p style="font-size:0.9rem;margin:0 0 8px">Account: <strong>${currentUser ? esc(currentUser.email) : 'Not signed in'}</strong></p>
+          <p style="font-size:0.9rem;margin:0 0 10px">Status: <strong>${esc(ui.syncStatus)}</strong>${ui.lastSynced ? ' · Last synced ' + esc(ui.lastSynced) : ''}</p>
+          <div class="modal-actions">
+            ${currentUser
+              ? `<button class="btn btn-danger" style="margin-right:auto" data-action="sign-out">Sign Out</button>`
+              : `<button class="btn btn-primary" style="margin-right:auto" data-action="sign-in-google">Sign in with Google</button>`
+            }
+            <button class="btn" data-action="close-modal">Close</button>
+            ${currentUser ? `<button class="btn btn-primary" data-action="manual-sync">Sync Now</button>` : ''}
+          </div>
+        `;
+      } else if (m.type === 'edit-trip') {
+        const trip = state.trips.find(t => t.id === m.id);
+        if (!trip) { ui.modal = null; root.innerHTML = ''; return; }
+        html = `
+          <h3>Edit Trip</h3>
+          <div class="field"><label>Trip Name</label><input id="et-name" type="text" value="${esc(trip.name)}" /></div>
+          <div class="date-grid">
+            <div class="field"><label>Start Date</label><input id="et-start" type="date" value="${esc(trip.startDate || '')}" /></div>
+            <div class="field"><label>End Date</label><input id="et-end" type="date" value="${esc(trip.endDate || '')}" /></div>
+          </div>
+          <div class="date-preview" id="et-preview">${esc(getTripDateDisplay(trip))}</div>
+          <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px">
+            <button class="btn btn-danger btn-sm" data-action="archive-trip" data-id="${esc(trip.id)}">${ICONS.archive} Archive Trip</button>
+          </div>
+          <div class="modal-actions">
+            <button class="btn" data-action="close-modal">Cancel</button>
+            <button class="btn btn-primary" data-action="et-save" data-id="${esc(trip.id)}">Save</button>
+          </div>
+        `;
+      } else if (m.type === 'new-trip') {
+        if (m.step === 1) {
+          html = `
+            <h3>New Trip (Step 1 of 2)</h3>
+            <div class="field"><label>Trip Name</label><input id="nt-name" type="text" placeholder="e.g. Tokyo Spring Trip" value="${esc(m.name || '')}" /></div>
+            <div class="date-grid">
+              <div class="field"><label>Start Date</label><input id="nt-start" type="date" value="${esc(m.startDate || '')}" /></div>
+              <div class="field"><label>End Date</label><input id="nt-end" type="date" value="${esc(m.endDate || '')}" /></div>
+            </div>
+            <div class="date-preview" id="nt-preview">${esc(formatTripDateRange(m.startDate, m.endDate))}</div>
+            <div class="field" style="margin-top:10px"><label>Include Template Modules</label>
+              ${state.modules.map(mod => `
+                <label style="display:flex;align-items:center;gap:8px;font-weight:500;color:var(--text);margin:6px 0">
+                  <input type="checkbox" class="nt-mod" value="${esc(mod.id)}" ${(m.selectedMods || []).includes(mod.id) ? 'checked' : ''} /> ${esc(mod.name)} (${mod.items.length})
+                </label>
+              `).join('')}
+            </div>
+            <div class="modal-actions">
+              <button class="btn" data-action="close-modal">Cancel</button>
+              <button class="btn btn-primary" data-action="nt-next">Next ›</button>
+            </div>
+          `;
+        } else {
+          html = `
+            <h3>Review Items (Step 2 of 2)</h3>
+            <div style="max-height:50vh;overflow-y:auto">
+              ${m.items.map((it, idx) => `
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+                  <input type="checkbox" class="nt-item-inc" data-idx="${idx}" ${it.include ? 'checked' : ''} />
+                  <span style="flex:1;font-size:0.9rem">${esc(it.name)} <small style="color:var(--muted)">(${esc(it.category)})</small></span>
+                  <input type="number" min="1" class="nt-item-qty" data-idx="${idx}" value="${it.qty}" style="width:58px;padding:4px" />
+                </div>
+              `).join('')}
+            </div>
+            <div class="modal-actions">
+              <button class="btn" data-action="nt-back">‹ Back</button>
+              <button class="btn btn-primary" data-action="nt-create">Create Trip</button>
+            </div>
+          `;
+        }
+      } else if (m.type === 'edit-item' || m.type === 'edit-tpl-item') {
+        const isTpl = m.type === 'edit-tpl-item';
+        const list = isTpl
+          ? (state.modules.find(x => x.id === ui.activeModuleId)?.items || [])
+          : (state.trips.find(x => x.id === ui.activeTripId)?.items || []);
+        const it = list.find(x => x.id === m.id);
+        if (!it) { ui.modal = null; root.innerHTML = ''; return; }
+        html = `
+          <h3>Edit Item</h3>
+          <div class="field"><label>Name</label><input id="ei-name" type="text" value="${esc(it.name)}" /></div>
+          <div class="date-grid">
+            <div class="field"><label>Category</label><select id="ei-cat">${state.categories.map(c => `<option value="${esc(c)}" ${c === it.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+            <div class="field"><label>Quantity</label><input id="ei-qty" type="number" min="1" value="${it.qty || 1}" /></div>
+          </div>
+          <div class="modal-actions">
+            ${isTpl ? '' : `<button class="btn btn-danger" style="margin-right:auto" data-action="ei-delete" data-id="${esc(it.id)}">Delete</button>`}
+            <button class="btn" data-action="close-modal">Cancel</button>
+            <button class="btn btn-primary" data-action="ei-save" data-id="${esc(it.id)}" data-tpl="${isTpl}">Save</button>
+          </div>
+        `;
+      } else if (m.type === 'edit-module') {
+        const mod = state.modules.find(x => x.id === m.id);
+        if (!mod) { ui.modal = null; root.innerHTML = ''; return; }
+        html = `
+          <h3>Rename Module</h3>
+          <div class="field"><label>Module Name</label><input id="em-name" type="text" value="${esc(mod.name)}" /></div>
+          <div class="field"><label>Description</label><input id="em-desc" type="text" value="${esc(mod.description || '')}" /></div>
+          <div class="modal-actions">
+            <button class="btn" data-action="close-modal">Cancel</button>
+            <button class="btn btn-primary" data-action="em-save" data-id="${esc(mod.id)}">Save</button>
+          </div>
+        `;
+      } else if (m.type === 'new-module') {
+        html = `
+          <h3>New Module</h3>
+          <div class="field"><label>Module Name</label><input id="nm-name" type="text" placeholder="e.g. Beach Vacation" /></div>
+          <div class="field"><label>Description</label><input id="nm-desc" type="text" placeholder="Optional description" /></div>
+          <div class="modal-actions">
+            <button class="btn" data-action="close-modal">Cancel</button>
+            <button class="btn btn-primary" data-action="nm-save">Create</button>
+          </div>
+        `;
+      } else if (m.type === 'categories') {
+        html = `
+          <h3>Manage Categories</h3>
+          <div>
+            ${state.categories.map((c, idx) => `
+              <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+                <input type="text" class="cat-rename-input" data-idx="${idx}" value="${esc(c)}" style="flex:1;padding:7px;border:1px solid var(--border);border-radius:8px" />
+                <button class="btn btn-sm" data-action="cat-rename" data-idx="${idx}">Rename</button>
+                <button class="btn-icon" data-action="cat-delete" data-idx="${idx}" title="Delete">${ICONS.trash}</button>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <input id="cat-new-name" type="text" placeholder="New category..." style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px" />
+            <button class="btn btn-primary btn-sm" data-action="cat-add">Add</button>
+          </div>
+          <div class="modal-actions"><button class="btn" data-action="close-modal">Done</button></div>
+        `;
+      }
+
+      root.innerHTML = `<div class="modal-backdrop" data-action="backdrop-close"><div class="modal">${html}</div></div>`;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      let body = '';
+      if (ui.view === 'home') body = renderHome();
+      else if (ui.view === 'trip') body = renderTrip();
+      else body = renderTemplates();
+      app.innerHTML = renderHeader() + body + renderBottomNav();
+      renderModal();
+      bindFormsAndDrag();
+    }
+
+    function bindFormsAndDrag() {
+      const qa = document.getElementById('quick-add-form');
+      if (qa) qa.onsubmit = (e) => {
+        e.preventDefault();
+        const trip = state.trips.find(t => t.id === ui.activeTripId);
+        const name = document.getElementById('qa-name').value.trim();
+        const category = document.getElementById('qa-cat').value;
+        const qty = Math.max(1, parseInt(document.getElementById('qa-qty').value, 10) || 1);
+        if (!trip || !name) return;
+        trip.items.push({ id: uid(), name, category, qty, packed: false });
+        saveState(); render(); showToast('Item added');
+      };
+
+      const ta = document.getElementById('tpl-add-form');
+      if (ta) ta.onsubmit = (e) => {
+        e.preventDefault();
+        const mod = state.modules.find(m => m.id === ui.activeModuleId);
+        const name = document.getElementById('ta-name').value.trim();
+        const category = document.getElementById('ta-cat').value;
+        const qty = Math.max(1, parseInt(document.getElementById('ta-qty').value, 10) || 1);
+        if (!mod || !name) return;
+        mod.items.push({ id: uid(), name, category, qty });
+        saveState(); render(); showToast('Template item added');
+      };
+
+      const search = document.getElementById('trip-search');
+      if (search) search.oninput = (e) => { ui.searchQuery = e.target.value; render(); const el = document.getElementById('trip-search'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+
+      const etStart = document.getElementById('et-start');
+      const etEnd = document.getElementById('et-end');
+      if (etStart && etEnd) {
+        const updatePrev = () => {
+          if (etEnd.value && etStart.value && etEnd.value < etStart.value) etEnd.value = etStart.value;
+          document.getElementById('et-preview').textContent = formatTripDateRange(etStart.value, etEnd.value);
+        };
+        etStart.onchange = updatePrev; etEnd.onchange = updatePrev;
+      }
+
+      const ntStart = document.getElementById('nt-start');
+      const ntEnd = document.getElementById('nt-end');
+      if (ntStart && ntEnd) {
+        const updatePrev = () => {
+          if (ntEnd.value && ntStart.value && ntEnd.value < ntStart.value) ntEnd.value = ntStart.value;
+          document.getElementById('nt-preview').textContent = formatTripDateRange(ntStart.value, ntEnd.value);
+        };
+        ntStart.onchange = updatePrev; ntEnd.onchange = updatePrev;
+      }
+
+      let dragId = null, dragCat = null, dragScope = null;
+      document.querySelectorAll('.item-row[draggable="true"]').forEach(row => {
+        row.ondragstart = () => {
+          dragId = row.dataset.id; dragCat = row.dataset.cat; dragScope = row.dataset.scope;
+          row.classList.add('dragging');
+        };
+        row.ondragend = () => row.classList.remove('dragging');
+        row.ondragover = (e) => { if (row.dataset.cat === dragCat && row.dataset.scope === dragScope) e.preventDefault(); };
+        row.ondrop = (e) => {
+          e.preventDefault();
+          const targetId = row.dataset.id;
+          if (!dragId || dragId === targetId || row.dataset.cat !== dragCat || row.dataset.scope !== dragScope) return;
+          const arr = dragScope === 'template'
+            ? (state.modules.find(m => m.id === ui.activeModuleId)?.items || [])
+            : (state.trips.find(t => t.id === ui.activeTripId)?.items || []);
+          const fromIdx = arr.findIndex(x => x.id === dragId);
+          const toIdx = arr.findIndex(x => x.id === targetId);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const [moved] = arr.splice(fromIdx, 1);
+          arr.splice(toIdx, 0, moved);
+          saveState(); render();
+        };
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const act = target.dataset.action;
+      if (act === 'backdrop-close' && e.target !== target) return;
+
+      switch (act) {
+        case 'sign-in-google':
+          if (auth) {
+            const provider = new window.firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).catch((err) => {
+              showToast('Sign-in failed');
+              console.error(err);
+            });
+          }
+          break;
+        case 'sign-out':
+          if (auth) {
+            auth.signOut().then(() => {
+              ui.syncStatus = 'offline';
+              ui.lastSynced = null;
+              updateSyncIndicator();
+              renderModal();
+              showToast('Signed out');
+            });
+          }
+          break;
+        case 'close-modal':
+        case 'backdrop-close':
+          ui.modal = null; renderModal(); break;
+        case 'go-home':
+          ui.view = 'home'; ui.searchOpen = false; ui.searchQuery = ''; render(); break;
+        case 'go-templates':
+          ui.view = 'templates'; render(); break;
+        case 'open-sync-modal':
+          ui.modal = { type: 'sync' }; renderModal(); break;
+        case 'manual-sync':
+          if (docRef) { state.updatedAt = Date.now(); saveState(true); ui.syncStatus = 'syncing'; updateSyncIndicator(); pushToCloud(); showToast('Syncing...'); }
+          else { showToast('Offline / Local mode'); }
+          ui.modal = null; renderModal(); break;
+        case 'set-home-tab':
+          ui.homeTab = target.dataset.tab; render(); break;
+        case 'open-trip':
+          ui.activeTripId = target.dataset.id; ui.view = 'trip'; ui.statusFilter = 'all'; ui.searchQuery = ''; ui.searchOpen = false; render(); break;
+        case 'toggle-search':
+          ui.searchOpen = !ui.searchOpen; render(); break;
+        case 'set-status-filter':
+          ui.statusFilter = target.dataset.filter; render(); break;
+        case 'toggle-item': {
+          const trip = state.trips.find(t => t.id === ui.activeTripId);
+          if (!trip || trip.archived) return;
+          const it = trip.items.find(x => x.id === target.dataset.id);
+          if (it) { it.packed = !it.packed; saveState(); render(); }
+          break;
+        }
+        case 'reset-trip': {
+          const trip = state.trips.find(t => t.id === ui.activeTripId);
+          if (!trip || trip.archived) return;
+          if (confirm('Uncheck all items in this trip?')) {
+            trip.items.forEach(i => i.packed = false);
+            saveState(); render(); showToast('Trip reset');
+          }
+          break;
+        }
+        case 'duplicate-trip': {
+          e.stopPropagation();
+          const orig = state.trips.find(t => t.id === target.dataset.id);
+          if (!orig) return;
+          state.trips.unshift({
+            id: uid(),
+            name: orig.name + ' (Copy)',
+            startDate: orig.startDate || '',
+            endDate: orig.endDate || '',
+            archived: false,
+            items: orig.items.map(i => ({ ...i, id: uid(), packed: false }))
+          });
+          ui.homeTab = 'active';
+          ui.view = 'home';
+          saveState(); render(); showToast('Copied to Active Trips');
+          break;
+        }
+        case 'delete-trip': {
+          e.stopPropagation();
+          if (confirm('Delete this trip permanently?')) {
+            state.trips = state.trips.filter(t => t.id !== target.dataset.id);
+            saveState(); render(); showToast('Trip deleted');
+          }
+          break;
+        }
+        case 'open-edit-trip':
+          e.stopPropagation();
+          ui.modal = { type: 'edit-trip', id: target.dataset.id };
+          renderModal();
+          bindFormsAndDrag();
+          break;
+        case 'et-save': {
+          const trip = state.trips.find(t => t.id === target.dataset.id);
+          const name = document.getElementById('et-name').value.trim();
+          if (!trip || !name) return;
+          const s = document.getElementById('et-start').value;
+          let en = document.getElementById('et-end').value;
+          if (s && en && en < s) en = s;
+          trip.name = name; trip.startDate = s; trip.endDate = en; delete trip.dates;
+          ui.modal = null; saveState(); render(); showToast('Trip updated');
+          break;
+        }
+        case 'archive-trip': {
+          const trip = state.trips.find(t => t.id === target.dataset.id);
+          if (trip) { trip.archived = true; ui.modal = null; ui.homeTab = 'active'; ui.view = 'home'; saveState(); render(); showToast('Trip archived'); }
+          break;
+        }
+        case 'unarchive-trip': {
+          e.stopPropagation();
+          const trip = state.trips.find(t => t.id === target.dataset.id);
+          if (trip) { trip.archived = false; ui.homeTab = 'active'; saveState(); render(); showToast('Trip restored to Active'); }
+          break;
+        }
+        case 'open-new-trip':
+          ui.modal = { type: 'new-trip', step: 1, name: '', startDate: '', endDate: '', selectedMods: state.modules[0] ? [state.modules[0].id] : [] };
+          renderModal(); bindFormsAndDrag(); break;
+        case 'nt-next': {
+          const name = document.getElementById('nt-name').value.trim();
+          if (!name) return alert('Please enter a trip name.');
+          const startDate = document.getElementById('nt-start').value;
+          let endDate = document.getElementById('nt-end').value;
+          if (startDate && endDate && endDate < startDate) endDate = startDate;
+          const selectedMods = [...document.querySelectorAll('.nt-mod:checked')].map(el => el.value);
+          const items = [];
+          selectedMods.forEach(mid => {
+            const mod = state.modules.find(x => x.id === mid);
+            if (mod) mod.items.forEach(i => items.push({ name: i.name, category: i.category, qty: i.qty || 1, include: true }));
+          });
+          ui.modal = { type: 'new-trip', step: 2, name, startDate, endDate, selectedMods, items };
+          renderModal(); break;
+        }
+        case 'nt-back':
+          ui.modal.step = 1; renderModal(); bindFormsAndDrag(); break;
+        case 'nt-create': {
+          const incs = [...document.querySelectorAll('.nt-item-inc')];
+          const qtys = [...document.querySelectorAll('.nt-item-qty')];
+          const tripItems = [];
+          ui.modal.items.forEach((it, idx) => {
+            if (incs[idx] && incs[idx].checked) {
+              tripItems.push({ id: uid(), name: it.name, category: it.category, qty: Math.max(1, parseInt(qtys[idx].value, 10) || 1), packed: false });
+            }
+          });
+          const newTrip = { id: uid(), name: ui.modal.name, startDate: ui.modal.startDate, endDate: ui.modal.endDate, archived: false, items: tripItems };
+          state.trips.unshift(newTrip);
+          ui.activeTripId = newTrip.id; ui.view = 'trip'; ui.modal = null;
+          saveState(); render(); showToast('Trip created');
+          break;
+        }
+        case 'open-edit-item':
+          ui.modal = { type: 'edit-item', id: target.dataset.id }; renderModal(); break;
+        case 'open-edit-tpl-item':
+          ui.modal = { type: 'edit-tpl-item', id: target.dataset.id }; renderModal(); break;
+        case 'ei-save': {
+          const isTpl = target.dataset.tpl === 'true';
+          const arr = isTpl
+            ? (state.modules.find(x => x.id === ui.activeModuleId)?.items || [])
+            : (state.trips.find(x => x.id === ui.activeTripId)?.items || []);
+          const it = arr.find(x => x.id === target.dataset.id);
+          if (!it) return;
+          it.name = document.getElementById('ei-name').value.trim() || it.name;
+          it.category = document.getElementById('ei-cat').value;
+          it.qty = Math.max(1, parseInt(document.getElementById('ei-qty').value, 10) || 1);
+          ui.modal = null; saveState(); render(); showToast('Item saved');
+          break;
+        }
+        case 'ei-delete': {
+          const trip = state.trips.find(x => x.id === ui.activeTripId);
+          if (trip) trip.items = trip.items.filter(x => x.id !== target.dataset.id);
+          ui.modal = null; saveState(); render(); showToast('Item deleted');
+          break;
+        }
+        case 'select-module':
+          ui.activeModuleId = target.dataset.id; render(); break;
+        case 'open-new-module':
+          ui.modal = { type: 'new-module' }; renderModal(); break;
+        case 'nm-save': {
+          const name = document.getElementById('nm-name').value.trim();
+          if (!name) return;
+          const m = { id: uid(), name, description: document.getElementById('nm-desc').value.trim(), items: [] };
+          state.modules.push(m); ui.activeModuleId = m.id; ui.modal = null;
+          saveState(); render(); showToast('Module created');
+          break;
+        }
+        case 'open-edit-module':
+          ui.modal = { type: 'edit-module', id: target.dataset.id }; renderModal(); break;
+        case 'em-save': {
+          const mod = state.modules.find(x => x.id === target.dataset.id);
+          if (mod) {
+            mod.name = document.getElementById('em-name').value.trim() || mod.name;
+            mod.description = document.getElementById('em-desc').value.trim();
+          }
+          ui.modal = null; saveState(); render(); showToast('Module updated');
+          break;
+        }
+        case 'delete-module':
+          if (state.modules.length <= 1) return alert('Keep at least one module.');
+          if (confirm('Delete this module?')) {
+            state.modules = state.modules.filter(x => x.id !== target.dataset.id);
+            ui.activeModuleId = state.modules[0].id;
+            saveState(); render(); showToast('Module deleted');
+          }
+          break;
+        case 'delete-tpl-item': {
+          const mod = state.modules.find(x => x.id === ui.activeModuleId);
+          if (mod) mod.items = mod.items.filter(x => x.id !== target.dataset.id);
+          saveState(); render(); showToast('Template item deleted');
+          break;
+        }
+        case 'open-categories':
+          ui.modal = { type: 'categories' }; renderModal(); break;
+        case 'cat-add': {
+          const name = document.getElementById('cat-new-name').value.trim();
+          if (!name || state.categories.includes(name)) return;
+          state.categories.push(name);
+          saveState(); render(); showToast('Category added');
+          break;
+        }
+        case 'cat-rename': {
+          const idx = Number(target.dataset.idx);
+          const oldName = state.categories[idx];
+          const input = document.querySelector(`.cat-rename-input[data-idx="${idx}"]`);
+          const newName = input ? input.value.trim() : '';
+          if (!newName || newName === oldName || state.categories.includes(newName)) return;
+          state.categories[idx] = newName;
+          state.modules.forEach(m => m.items.forEach(i => { if (i.category === oldName) i.category = newName; }));
+          state.trips.forEach(t => t.items.forEach(i => { if (i.category === oldName) i.category = newName; }));
+          saveState(); render(); showToast('Category renamed');
+          break;
+        }
+        case 'cat-delete': {
+          if (state.categories.length <= 1) return alert('At least one category is required.');
+          const idx = Number(target.dataset.idx);
+          const oldName = state.categories[idx];
+          state.categories.splice(idx, 1);
+          const fallback = state.categories.includes('Essentials') ? 'Essentials' : state.categories[0];
+          state.modules.forEach(m => m.items.forEach(i => { if (i.category === oldName) i.category = fallback; }));
+          state.trips.forEach(t => t.items.forEach(i => { if (i.category === oldName) i.category = fallback; }));
+          saveState(); render(); showToast('Category deleted');
+          break;
+        }
+      }
+    });
+
+    try {
+      render();
+      initFirebaseAsync();
+    } catch (e) {
+      document.getElementById('app').innerHTML = '<div style="padding:24px"><h2>Packing List</h2><p>' + esc(e.message) + '</p></div>';
+    }
+  </script>
+</body>
+</html>
