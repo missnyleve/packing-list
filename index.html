@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Packing List</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
   <style>
     :root {
       --bg: #f4f5f7;
@@ -1146,6 +1148,9 @@
       initFirebaseAsync();
     } catch (e) {
       document.getElementById('app').innerHTML = '<div style="padding:24px"><h2>Packing List</h2><p>' + esc(e.message) + '</p></div>';
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   </script>
 </body>
