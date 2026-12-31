@@ -773,6 +773,8 @@
           <div>
             ${state.categories.map((c, idx) => `
               <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+                <button class="btn-icon" data-action="cat-move-up" data-idx="${idx}" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up">↑</button>
+                <button class="btn-icon" data-action="cat-move-down" data-idx="${idx}" ${idx === state.categories.length - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down">↓</button>
                 <input type="text" class="cat-rename-input" data-idx="${idx}" value="${esc(c)}" style="flex:1;padding:7px;border:1px solid var(--border);border-radius:8px" />
                 <button class="btn btn-sm" data-action="cat-rename" data-idx="${idx}">Rename</button>
                 <button class="btn-icon" data-action="cat-delete" data-idx="${idx}" title="Delete">${ICONS.trash}</button>
@@ -1093,6 +1095,24 @@
           if (!name || state.categories.includes(name)) return;
           state.categories.push(name);
           saveState(); render(); showToast('Category added');
+          break;
+        }
+        case 'cat-move-up': {
+          const idx = Number(target.dataset.idx);
+          if (idx > 0) {
+            const [moved] = state.categories.splice(idx, 1);
+            state.categories.splice(idx - 1, 0, moved);
+            saveState(); render();
+          }
+          break;
+        }
+        case 'cat-move-down': {
+          const idx = Number(target.dataset.idx);
+          if (idx < state.categories.length - 1) {
+            const [moved] = state.categories.splice(idx, 1);
+            state.categories.splice(idx + 1, 0, moved);
+            saveState(); render();
+          }
           break;
         }
         case 'cat-rename': {
